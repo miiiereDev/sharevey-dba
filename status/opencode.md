@@ -21,5 +21,9 @@ NONE. Every locked resolution is physically achievable here: Python 3.15 + pip/P
 - Ran `extract_wbs.py`: `reference_cache/wbs_extracted.md` generated (2 sheets, roles/task owners, dates, and milestones preserved).
 - Atomic commit issued via `python scripts/safe_commit.py opencode feat bootstrap "create pure-Python automation suite and WBS cache"`.
 
-## PHASE 2 IN PROGRESS
-Writing `db/seed/02_seed.sql`, `db/seed/sample_universities.csv`, and `db/verify/test_suite.sql` with Antigravity's locked fixture IDs.
+## PHASE 2 COMPLETE
+- Wrote `db/seed/02_seed.sql`: 5 seeded universities + 30 users/profiles + 12 surveys (pinned fixtures 1..5, all expiries via `DATE_ADD(NOW(), INTERVAL n DAY)`) + 12 criteria + 40 participations (unique tokens and unique `(survey_id, respondent_id)` pairs, locked participation 40 token) + 50 ledger rows (all four transaction types) + 6 fraud flags (all five rules, pending row on a verified participation) + 6 audit rows.
+- Wrote `db/seed/sample_universities.csv`: Ateneo, Mapua, NU (IDs 6..8, UTF-8/LF, header row, unique domains).
+- Wrote `db/verify/test_suite.sql`: five `-- @TEST:` blocks for the view, procedure, and all three `SIGNAL SQLSTATE '45000'` trigger cases, plus the two audit-trigger inserts and general smoke checks.
+- Static check passed: 40 participations, 50 ledger rows, zero duplicate tokens or survey/respondent pairs.
+- Awaiting Antigravity's `db/core/*` to run `verify_db.py` in Phase 3.
