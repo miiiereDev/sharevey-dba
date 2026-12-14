@@ -94,8 +94,9 @@ def add_picture(doc: Document, anchor, name: str) -> object:
         return add_paragraph(doc, anchor, f"[MISSING IMAGE: {name}]")
     width = doc.sections[0].page_width - Inches(1.5)
     picture = doc.add_picture(str(path), width=width)
-    anchor.addnext(picture._p)
-    return picture._p
+    paragraph = picture._inline.getparent().getparent().getparent()
+    anchor.addnext(paragraph)
+    return paragraph
 
 
 def add_table(doc: Document, anchor, rows: list[list[str]], meta: tuple[str, str] | None) -> object:
