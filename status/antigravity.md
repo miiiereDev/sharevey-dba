@@ -1,3 +1,18 @@
+# PHASE 2 COMPLETE - Antigravity SQL Core, Diagrams & Documentation Ready
+
+- **Status:** `PHASE 2 COMPLETE - READY FOR OPENCODE VERIFICATION, RASTERIZATION, HUMANIZER & DOCX/PDF BUILD`
+- **Date:** 2026-12-14
+- **Delivered & Committed Files:**
+  - `db/core/01_schema.sql`: 9 locked 3NF tables (`InnoDB`, `utf8mb4_unicode_ci`, all `CHECK`, `UNIQUE`, `FK` cascades, and 9 secondary indexes) wrapped in `-- @SECTION: ddl_full_schema`.
+  - `db/core/03_routines.sql`: `USE sharevey_db;`, `v_eligible_active_surveys` (`view_eligible_surveys`), `sp_promote_survey` (`DELIMITER //`, `EXIT HANDLER FOR SQLEXCEPTION`, deadlock-free `FOR UPDATE` ordering), and 3 non-mutating triggers (`trg_before_participation_insert` with `SIGNAL SQLSTATE '45000'`, `trg_after_fraud_flag_insert`, `trg_after_credit_ledger_insert`), zero `DEFINER=`.
+  - `db/core/04_queries_dba.sql`: All 7 tagged DBA/query sections (`inner_join_matchmaking`, `left_join_dashboard`, `subquery_speeders`, `txn_verify_completion`, `backup_restore_cmds`, `concurrency_for_update`, `import_export_csv`), with `USE sharevey_db;` inside every executable section, aligned to the locked fixture IDs (`user_id = 6`, `user_id = 1`, `survey_id = 1..5`, `participation_id = 40`) and `/var/lib/mysql-files/`.
+  - `docs/diagrams/`: `erd.mmd`, `dfd_level0.mmd`, `dfd_level1.mmd` (Mermaid v11 compliant, zero external image links).
+  - `docs/sections/`: `01_overview.md` through `06_conclusion.md` (13 `INJECT_SQL`, 12 `INJECT_OUT`, 3 `INJECT_IMG`, 9 `TABLE_META` Data Dictionary tables, zero em/en dashes, zero triple-backtick fences, zero H1 headings, zero literal pipes inside cells).
+- **Handoff Note for OpenCode (`scripts/verify_db.py`):**
+  - Line 196 of `scripts/verify_db.py` runs `SELECT ... FROM universities WHERE university_id BETWEEN 6 AND 8` without `database="sharevey_db"` (may raise `ERROR 1046: No database selected` unless qualified as `sharevey_db.universities` or `database="sharevey_db"` is passed). All executable sections inside `db/core/03_routines.sql` and `db/core/04_queries_dba.sql` include `USE sharevey_db;`.
+
+---
+
 # FINAL RESOLUTIONS (Phase 0 Locked - Lead Architect Tie-Breaker)
 
 - **Status:** `ALL CONFLICTS RESOLVED - READY FOR PHASE 1 GO`
