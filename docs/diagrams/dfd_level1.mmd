@@ -1,77 +1,68 @@
-flowchart LR
-    subgraph External_Entities["External Entities"]
-        E1["Student Researcher"]
-        E2["Student Respondent"]
-        E3["Google Forms / Apps Script"]
-        E4["University Email / Brevo"]
-        E5["System Administrator"]
-    end
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'fontFamily': 'Arial, sans-serif', 'edgeLabelBackground': '#FFFFFF', 'lineColor': '#334155'}, 'flowchart': {'nodeSpacing': 75, 'rankSpacing': 90, 'curve': 'basis'}}}%%
+flowchart TB
+    classDef ext fill:#EFF6FF,stroke:#1F4E79,stroke-width:2px,color:#0F172A,font-weight:bold
+    classDef proc fill:#DBEAFE,stroke:#1E40AF,stroke-width:2px,color:#0F172A,font-weight:bold
+    classDef store fill:#FEF3C7,stroke:#B45309,stroke-width:2px,color:#0F172A,font-weight:bold
 
-    subgraph Processes["ShareVey Core Processes"]
-        P1(["1.0 Identity & University Verification"])
-        P2(["2.0 Survey Publishing & Criteria Configuration"])
-        P3(["3.0 Constraint-Based Matchmaking Engine"])
-        P4(["4.0 Completion Verification & Rule-Based Fraud Detection"])
-        P5(["5.0 Credit Ledger & Survey Promotion Management"])
-        P6(["6.0 Admin Moderation, Auditing & DBA Operations"])
-    end
+    E1["Student Researcher"]:::ext
+    E2["Student Respondent"]:::ext
+    E4["University Email /<br/>Brevo"]:::ext
+    E3["Google Forms /<br/>Apps Script"]:::ext
+    E5["System Administrator"]:::ext
 
-    subgraph Data_Stores["MySQL 8.0 InnoDB Data Stores"]
-        D1[("D1 Users/Profiles")]
-        D2[("D2 Surveys/Criteria")]
-        D3[("D3 Participations/Tokens")]
-        D4[("D4 Credit Ledger")]
-        D5[("D5 Fraud/Audit Logs")]
-    end
+    P1(["1.0 Identity &<br/>University Verification"]):::proc
+    P2(["2.0 Survey Publishing &<br/>Criteria Config"]):::proc
+    P3(["3.0 Constraint-Based<br/>Matchmaking Engine"]):::proc
+    P4(["4.0 Completion Verification<br/>& Fraud Detection"]):::proc
+    P5(["5.0 Credit Ledger &<br/>Survey Promotion"]):::proc
+    P6(["6.0 Admin Moderation,<br/>Auditing & DBA Ops"]):::proc
 
-    E1 -->|"Account and profile details"| P1
-    E2 -->|"Account and demographic profile"| P1
-    P1 -->|"Institutional OTP request"| E4
-    E4 -->|"Domain verification token"| P1
-    P1 -->|"Verified user and profile records"| D1
-    D1 -->|"Account status and verification state"| P1
-    P1 -->|"Verified session and role"| E1
-    P1 -->|"Verified session and role"| E2
+    D1[("D1 Users/Profiles")]:::store
+    D2[("D2 Surveys/Criteria")]:::store
+    D3[("D3 Participations/Tokens")]:::store
+    D4[("D4 Credit Ledger")]:::store
+    D5[("D5 Fraud/Audit Logs")]:::store
 
-    E1 -->|"Survey title, Google Form URL, quota, criteria"| P2
-    P2 -->|"Active survey and criteria rows"| D2
-    D2 -->|"Survey metrics and criteria"| P2
+    E1 -->|"Account & profile"| P1
+    E2 -->|"Account & profile"| P1
+    P1 <-->|"OTP & domain<br/>verification"| E4
+    P1 <-->|"Read/write user<br/>& profile"| D1
+    P1 -->|"Verified session"| E1
+    P1 -->|"Verified session"| E2
+
+    E1 -->|"Survey, Form URL,<br/>quota, criteria"| P2
+    P2 <-->|"Read/write surveys<br/>& criteria"| D2
     D3 -->|"Participation counts"| P2
     D5 -->|"Pending flag counts"| P2
-    P2 -->|"Researcher dashboard summary"| E1
+    P2 -->|"Dashboard metrics"| E1
 
     E2 -->|"Feed request"| P3
-    D1 -->|"Respondent demographics and university"| P3
-    D2 -->|"Active surveys and criteria"| P3
-    D3 -->|"Prior attempted surveys"| P3
-    P3 -->|"Ranked eligible surveys"| E2
+    D1 -->|"Demographics"| P3
+    D2 -->|"Active criteria"| P3
+    D3 -->|"Prior attempts"| P3
+    P3 -->|"Ranked feed"| E2
 
-    E2 -->|"Initiate participation"| P4
-    P4 -->|"Insert initiated row with UUID token"| D3
-    P4 -->|"Redirect to Form URL with UUID token"| E2
-    E2 -->|"Answers submitted externally (zero answers to ShareVey)"| E3
-    E3 -->|"Token and completion timestamp (no answers)"| P4
-    D3 -->|"Expected token and start time"| P4
-    D2 -->|"Estimated duration and quota slot"| P4
-    P4 -->|"Verified status and completion_seconds"| D3
-    P4 -->|"Increment current_responses"| D2
-    P4 -->|"Verified completion event"| P5
-    P4 -->|"Rule-based flags and SECURITY_ALERT"| D5
+    E2 -->|"Start survey"| P4
+    P4 <-->|"Insert/verify UUID<br/>token & status"| D3
+    P4 -->|"Form URL + token"| E2
+    E2 -->|"Answers externally<br/>(none to ShareVey)"| E3
+    E3 -->|"Token & seconds"| P4
+    D2 -->|"Duration & quota"| P4
+    P4 -->|"Update responses"| D2
+    P4 -->|"Completion event"| P5
+    P4 -->|"Flags & alerts"| D5
 
-    E1 -->|"Promote survey request"| P5
-    D1 -->|"Current credit_balance"| P5
-    P5 -->|"Append immutable ledger entry"| D4
-    P5 -->|"Update credit_balance"| D1
-    P5 -->|"Set is_promoted and promotion_boost"| D2
-    D4 -->|"Audit trigger entry"| D5
-    P5 -->|"Updated credit balance"| E1
-    P5 -->|"Earned reward notification"| E2
+    E1 -->|"Promote request"| P5
+    D1 <-->|"Read/update balance"| P5
+    P5 -->|"Append transaction"| D4
+    P5 -->|"Set boost"| D2
+    D4 -->|"Audit trigger"| D5
+    P5 -->|"Updated balance"| E1
+    P5 -->|"Earned credits"| E2
 
-    E5 -->|"Moderation verdicts, CSV import, backup commands"| P6
-    D5 -->|"Pending fraud flags and audit logs"| P6
-    D1 -->|"Flagged accounts and university list"| P6
-    D2 -->|"Anonymized recruitment metrics"| P6
-    P6 -->|"Account status and university rows"| D1
-    P6 -->|"Admin credit adjustments"| D4
-    P6 -->|"Resolved flags and audit records"| D5
-    P6 -->|"Audit reports, metrics CSV, SQL dump"| E5
+    E5 -->|"Verdicts, CSV,<br/>backup cmds"| P6
+    D5 <-->|"Read/resolve flags<br/>& audit logs"| P6
+    D1 <-->|"Import universities,<br/>moderate users"| P6
+    D2 -->|"Export metrics"| P6
+    P6 -->|"Admin adjustments"| D4
+    P6 -->|"Reports, CSV,<br/>SQL dump"| E5

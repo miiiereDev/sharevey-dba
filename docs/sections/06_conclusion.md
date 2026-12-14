@@ -9,7 +9,7 @@ The `sharevey_db` MySQL 8.0+ (`InnoDB`, `utf8mb4_unicode_ci`) architecture fulfi
 
 ### Scope Limitations
 
-Consistent with the project proposal, several practical boundaries remain outside the database tier and require acknowledgment:
+Consistent with the project proposal, several practical boundaries fall outside the database tier:
 
 1. **Dependence on Self-Reported Profiles and Institutional Email Ownership:** University email domain verification confirms domain ownership at registration rather than live semester enrollment status, and matchmaking accuracy depends on students maintaining accurate `user_profiles` records.
 2. **External Webhook Availability and Heuristic Fraud Limits:** Completion verification depends on Google Apps Script webhook delivery for external Google Forms, and rule-based flags (`speed_run`, `shared_ip`, `profile_mismatch`) serve as administrative review indicators rather than infallible proof of fraud, particularly on shared campus Wi-Fi networks.

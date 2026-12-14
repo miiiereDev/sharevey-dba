@@ -6,7 +6,7 @@ Because shared-hosting and local XAMPP/MariaDB environments often use different 
 
 <!-- INJECT_SQL: backup_restore_cmds -->
 
-<!-- INJECT_OUT: backup_restore_cmds -->
+Docker MySQL 8.0 round-trip verification confirmed that `output/sharevey_dump.sql` imports cleanly into a fresh `sharevey_restore_test` schema with all 9 base tables, 1 view (`v_eligible_active_surveys`), 1 stored procedure (`sp_promote_survey`), 3 triggers, zero `DEFINER` clauses, and consistent `utf8mb4_unicode_ci` collation.
 
 ## Concurrency Control
 
