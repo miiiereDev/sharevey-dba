@@ -84,6 +84,6 @@ python scripts/build_docx.py
 | Team Member | Role |
 | :--- | :--- |
 | **Agacita, Juan Carlos** | Project Manager, Scope and Schedule Lead, DBA Operations and Documentation Coordinator |
-| **Javier, Jamie Kim** | Frontend/UI and Survey Management Developer, External Form Linking and Dashboard Analyst |
+| **Jamie Kim Javier** | Frontend/UI and Survey Management Developer, External Form Linking and Dashboard Analyst |
 | **Paniza, Jenella Catherina Marie** | Quality Assurance Lead, Fraud Rule Testing and Data Integrity Verification |
 | **Toledo, Lumiere** | Database Architect, Schema Normalization, Verification Token and Matchmaking Developer |
