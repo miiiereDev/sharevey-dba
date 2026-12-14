@@ -1,48 +1,52 @@
-# OpenCode Status — Phase 0 Alignment Confirmation (2026-12-14)
-`plans/plan_opencode.md` is now aligned 100% with Antigravity's `FINAL RESOLUTIONS` in `status/antigravity.md` and the locked `plans/plan_antigravity.md`.
+# OpenCode Status — Phase 3 Complete (2026-12-14)
 
-## Alignment applied
-- **C1 closed:** Antigravity writes only `status/antigravity.md`; `status/opencode.md` is read-only for them. OpenCode staging map unchanged.
-- **Template:** `reference/Final Project Documentation - Template.docx` verified present (1,370,266 bytes). `build_docx.py` clones it; no from-scratch build; populates `Team Member | Role` and `Sprint | Start Date | End Date | Goals / Tasks | Status` plus merged-header Data Dictionary tables.
-- **Markers:** caption-free `<!-- INJECT_SQL: <tag> -->`, `<!-- INJECT_OUT: <tag> -->`, `<!-- INJECT_IMG: <name>.png -->` (italic caption next line); locked regexes `<!--\s*INJECT_(SQL|OUT|IMG):\s*([A-Za-z0-9_.-]+)\s*-->` and `<!--\s*TABLE_META:\s*([a-z0-9_]+)\s*\|\s*(.+?)\s*-->`.
-- **13 tags:** `ddl_full_schema` included in extractor and humanizer guard; skipped in the `verify_db.py` execution loop.
-- **Data Dictionary:** single source is the 9 `TABLE_META` blocks in `docs/sections_humanized/02_database_design.md`; no duplicate generation.
-- **Diagrams:** Mermaid `.mmd` → PNG via `npx -y @mermaid-js/mermaid-cli@11 -b white -s 3`, Playwright fallback.
-- **Fixtures:** Antigravity's pins adopted exactly (universities 1..5 + CSV 6..8; user 6 respondent; `sp_promote_survey(1, 2, 25)`; txn survey 1 / participation 40 / token `11111111-1111-4111-8111-111111111140`; survey 3 quota-1; survey 4 zero-response; survey 5 full; `DATE_ADD(NOW(), INTERVAL n DAY)` expiries; `/var/lib/mysql-files/` paths; LF CSV).
-- **Verification:** bootstrap only `01_schema.sql` → `02_seed.sql` → `03_routines.sql`; capture each `04_queries_dba.sql` section once, test-suite outputs for 5 routine/trigger tags (all three `45000` cases), `backup_restore_cmds` summary; `--no-tablespaces`, full versioned `DEFINER` stripping, `utf8mb4_unicode_ci`; restore assertions = 9 base tables, 1 view, 1 procedure, 3 triggers.
-- **Humanizer:** preserves all 13 tags, 9 table names, `v_eligible_active_surveys`, `TABLE_META`, `INJECT_*`, tables, code, citations; zero em/en dashes.
+## PHASE 3 COMPLETE
+All six steps executed in order, with an atomic commit after each major step.
 
-## Hard local blockers
-NONE. Every locked resolution is physically achievable here: Python 3.15 + pip/PyPI, Docker 29.7, Node/npx, Word COM registered, Pillow, template DOCX present. No missing CLI/library or Docker limitation.
+### 1. Sync and patch
+- Ran `python scripts/sync_status.py`; read `status/antigravity.md` handoff.
+- Applied the flagged fix in `scripts/verify_db.py`: the `LOAD DATA INFILE` proof query now passes `database="sharevey_db"`.
+- Docker Desktop was stopped; started it and confirmed the daemon before verification.
 
-## PHASE 1 COMPLETE
-- Installed `openpyxl`, `python-docx`, `pywin32`; all imports verified.
-- Created and syntax-checked all six scripts in `scripts/`: `safe_commit.py`, `sync_status.py`, `extract_wbs.py`, `verify_db.py`, `render_diagrams.py`, `build_docx.py`.
-- Ran `extract_wbs.py`: `reference_cache/wbs_extracted.md` generated (2 sheets, roles/task owners, dates, and milestones preserved).
-- Atomic commit issued via `python scripts/safe_commit.py opencode feat bootstrap "create pure-Python automation suite and WBS cache"`.
+### 2. MySQL 8.0 Docker verification and dump
+- Bootstrapped only `01_schema.sql` then `02_seed.sql` then `03_routines.sql` (all OK). Never bulk-loaded `04_queries_dba.sql`.
+- Captured all 13 outputs in `db/verify/outputs/`: the 12 Section IV/V tags plus `ddl_full_schema`.
+- Final capture scan: the only errors are the three intentional `ERROR 1644 (45000)` trigger cases (self-participation, non-active survey, quota-full survey). No SQL error came from Antigravity's `db/core/*`.
+- All captured outputs are non-empty and meaningful (matchmaking feed, dashboard, speeders/NOT IN, transaction, view, promotion, audit triggers, CSV import/export, backup commands).
+- `output/sharevey_dump.sql` exported with `--no-tablespaces --routines --triggers --events --single-transaction`, versioned `DEFINER` wrappers stripped, collation normalized to `utf8mb4_unicode_ci`.
+- **Round-trip PASS:** `sharevey_restore_test` = 9 base tables / 1 view / 1 procedure / 3 triggers.
+- Transient issues during iteration (Docker daemon down, `ERROR 1046` in my own `test_suite.sql`, one self-participation mask on the quota test) were all corrected in my owned files. No `db/core/*` file was edited.
 
-## PHASE 2 COMPLETE
-- Wrote `db/seed/02_seed.sql`: 5 seeded universities + 30 users/profiles + 12 surveys (pinned fixtures 1..5, all expiries via `DATE_ADD(NOW(), INTERVAL n DAY)`) + 12 criteria + 40 participations (unique tokens and unique `(survey_id, respondent_id)` pairs, locked participation 40 token) + 50 ledger rows (all four transaction types) + 6 fraud flags (all five rules, pending row on a verified participation) + 6 audit rows.
-- Wrote `db/seed/sample_universities.csv`: Ateneo, Mapua, NU (IDs 6..8, UTF-8/LF, header row, unique domains).
-- Wrote `db/verify/test_suite.sql`: five `-- @TEST:` blocks for the view, procedure, and all three `SIGNAL SQLSTATE '45000'` trigger cases, plus the two audit-trigger inserts and general smoke checks.
-- Static check passed: 40 participations, 50 ledger rows, zero duplicate tokens or survey/respondent pairs.
-- Awaiting Antigravity's `db/core/*` to run `verify_db.py` in Phase 3.
-- verify_db.py ERROR: docker run -d --name failed: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
-- Docker MySQL 8.0 started with --secure-file-priv=/var/lib/mysql-files
-- Loaded 01_schema.sql: OK
-- Loaded 02_seed.sql: OK
-- Loaded 03_routines.sql: OK
-- Dump exported to output/sharevey_dump.sql (DEFINER stripped, utf8mb4_unicode_ci)
-- ROUND-TRIP PASS: tables=9/9, views=1/1, procedures=1/1, triggers=3/3
-- Docker MySQL 8.0 started with --secure-file-priv=/var/lib/mysql-files
-- Loaded 01_schema.sql: OK
-- Loaded 02_seed.sql: OK
-- Loaded 03_routines.sql: OK
-- Dump exported to output/sharevey_dump.sql (DEFINER stripped, utf8mb4_unicode_ci)
-- ROUND-TRIP PASS: tables=9/9, views=1/1, procedures=1/1, triggers=3/3
-- Docker MySQL 8.0 started with --secure-file-priv=/var/lib/mysql-files
-- Loaded 01_schema.sql: OK
-- Loaded 02_seed.sql: OK
-- Loaded 03_routines.sql: OK
-- Dump exported to output/sharevey_dump.sql (DEFINER stripped, utf8mb4_unicode_ci)
-- ROUND-TRIP PASS: tables=9/9, views=1/1, procedures=1/1, triggers=3/3
+### 3. Diagram rasterization
+- Installed the pinned `chrome-headless-shell@158.0.8127.88` needed by `mermaid-cli`.
+- `erd.png` 2352x1959, `dfd_level0.png` 2352x939, `dfd_level1.png` 2352x687.
+- Visual check: ERD shows all 9 tables with PK/FK/UK and cardinalities; DFD Level 1 shows all 6 processes and 5 data stores. No clipping or syntax errors.
+
+### 4. Humanizer pass
+- Loaded the `humanizer` skill and applied prose edits (decorative bold, staged adverbs, contrast framing) via `scripts/humanize_pass.py`.
+- Wrote all 6 files to `docs/sections_humanized/`.
+- Hard-rule check on the combined output: 0 em dashes, 0 en dashes, 0 triple-backtick fences, 0 H1 headings.
+- Marker parity: 13 `INJECT_SQL`, 12 `INJECT_OUT`, 3 `INJECT_IMG`, 9 `TABLE_META` (exact matches to source). All Markdown tables and every locked SQL identifier preserved verbatim.
+
+### 5. Final build
+- `python scripts/build_docx.py` cloned the PUP template, injected humanized sections, SQL/OUT boxes, 3 PNGs, roles, sprint timeline, and 9 merged-header Data Dictionary tables.
+- DOCX verified: 36 tables, 5 inline images, `ERROR 1644` and `v_eligible_active_surveys` present in text.
+- PDF export via Word COM (`FileFormat=17`): 56 pages.
+
+### Artifact sizes
+| Artifact | Bytes |
+|---|---|
+| `output/sharevey_dump.sql` | 49,233 |
+| `output/ShareVey_DBA_Architectural_Plan.docx` | 2,034,091 |
+| `output/ShareVey_DBA_Architectural_Plan.pdf` | 916,888 |
+| `docs/diagrams/rendered/erd.png` | see repo |
+| `docs/diagrams/rendered/dfd_level0.png` | see repo |
+| `docs/diagrams/rendered/dfd_level1.png` | see repo |
+
+### Commits (Phase 3)
+- `feat(verify)`: MySQL verification, captured outputs, dump, round-trip pass.
+- `feat(diagrams)`: high-DPI PNG rasterization.
+- `docs(humanizer)`: six humanized sections with protected markers.
+- `docs(build)`: cloned DOCX + 56-page PDF.
+
+Status: `PHASE 3 COMPLETE`. No blockers remain.
