@@ -1,0 +1,13 @@
+-- Operational DBA Backup & Restore Commands (Bash / PowerShell host execution)
+--
+-- 1. Consistent logical backup with routines, triggers, events, and single-transaction snapshot:
+--    mysqldump -u root -p --routines --triggers --events --single-transaction --no-tablespaces --default-character-set=utf8mb4 sharevey_db > output/sharevey_dump.sql
+--
+-- 2. Strip versioned DEFINER clauses and normalize MySQL 8.0 default collation for MariaDB/Workbench portability:
+--    sed -E -e 's/\/\*!50013 DEFINER=[^*]*\*\///g' -e 's/\/\*!50017 DEFINER=[^*]*\*\///g' -e 's/DEFINER=[^ ]* //g' -e 's/utf8mb4_0900_ai_ci/utf8mb4_unicode_ci/g' output/sharevey_dump.sql > output/sharevey_dump.clean.sql
+--
+-- 3. Provision isolated round-trip verification database:
+--    mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS sharevey_restore_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+--
+-- 4. Execute round-trip restore into verification database:
+--    mysql -u root -p sharevey_restore_test < output/sharevey_dump.sql

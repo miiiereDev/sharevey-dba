@@ -1,0 +1,11 @@
++-----------+------------------------------------------+--------------+-------------------+-----------------+-----------------+---------------------+-------------------------+
+| survey_id | title                                    | target_quota | current_responses | remaining_slots | required_gender | required_year_level | required_region         |
++-----------+------------------------------------------+--------------+-------------------+-----------------+-----------------+---------------------+-------------------------+
+|         1 | Campus Survey Swap Habits                |           20 |                 4 |              16 | any             | any                 | NULL                    |
+|         2 | University Email Verification Experience |           15 |                 3 |              12 | female          | 3rd_year            | National Capital Region |
+|         4 | Zero Response Baseline Survey            |           10 |                 0 |              10 | any             | any                 | NULL                    |
+|         6 | UP Student Wellness Check                |           10 |                 3 |               7 | any             | any                 | National Capital Region |
+|         7 | FEU Male Student Mobility                |           10 |                 2 |               8 | male            | any                 | NULL                    |
+|         8 | UST Study Habit Exchange                 |           12 |                 3 |               9 | any             | any                 | NULL                    |
+|        10 | Research Ethics Awareness                |           10 |                 3 |               7 | any             | any                 | NULL                    |
++-----------+------------------------------------------+--------------+-------------------+-----------------+-----------------+---------------------+-------------------------+

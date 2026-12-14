@@ -194,7 +194,8 @@ def main() -> int:
                 if tag == "import_export_csv":
                     proof = mysql(
                         "SELECT university_id, university_name, email_domain, region, city "
-                        "FROM universities WHERE university_id BETWEEN 6 AND 8", table=True,
+                        "FROM universities WHERE university_id BETWEEN 6 AND 8",
+                        database="sharevey_db", table=True,
                     )
                     text += "\n[loaded rows]\n" + (proof.stdout or "")
                     if stale.exists():

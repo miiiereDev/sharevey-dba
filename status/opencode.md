@@ -27,3 +27,22 @@ NONE. Every locked resolution is physically achievable here: Python 3.15 + pip/P
 - Wrote `db/verify/test_suite.sql`: five `-- @TEST:` blocks for the view, procedure, and all three `SIGNAL SQLSTATE '45000'` trigger cases, plus the two audit-trigger inserts and general smoke checks.
 - Static check passed: 40 participations, 50 ledger rows, zero duplicate tokens or survey/respondent pairs.
 - Awaiting Antigravity's `db/core/*` to run `verify_db.py` in Phase 3.
+- verify_db.py ERROR: docker run -d --name failed: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+- Docker MySQL 8.0 started with --secure-file-priv=/var/lib/mysql-files
+- Loaded 01_schema.sql: OK
+- Loaded 02_seed.sql: OK
+- Loaded 03_routines.sql: OK
+- Dump exported to output/sharevey_dump.sql (DEFINER stripped, utf8mb4_unicode_ci)
+- ROUND-TRIP PASS: tables=9/9, views=1/1, procedures=1/1, triggers=3/3
+- Docker MySQL 8.0 started with --secure-file-priv=/var/lib/mysql-files
+- Loaded 01_schema.sql: OK
+- Loaded 02_seed.sql: OK
+- Loaded 03_routines.sql: OK
+- Dump exported to output/sharevey_dump.sql (DEFINER stripped, utf8mb4_unicode_ci)
+- ROUND-TRIP PASS: tables=9/9, views=1/1, procedures=1/1, triggers=3/3
+- Docker MySQL 8.0 started with --secure-file-priv=/var/lib/mysql-files
+- Loaded 01_schema.sql: OK
+- Loaded 02_seed.sql: OK
+- Loaded 03_routines.sql: OK
+- Dump exported to output/sharevey_dump.sql (DEFINER stripped, utf8mb4_unicode_ci)
+- ROUND-TRIP PASS: tables=9/9, views=1/1, procedures=1/1, triggers=3/3

@@ -1,0 +1,7 @@
++----------+---------------+-------------+---------------+----------------------------------------------------+
+| audit_id | table_name    | action_type | actor_user_id | summary                                            |
++----------+---------------+-------------+---------------+----------------------------------------------------+
+|       10 | credit_ledger | INSERT      |             2 | Credit admin_adjustment delta=5, balance_after=85  |
+|        8 | credit_ledger | INSERT      |             1 | Credit spend_promotion delta=-25, balance_after=95 |
+|        7 | credit_ledger | INSERT      |             7 | Credit earn_completion delta=10, balance_after=45  |
++----------+---------------+-------------+---------------+----------------------------------------------------+

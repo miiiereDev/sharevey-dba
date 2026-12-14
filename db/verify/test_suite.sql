@@ -3,6 +3,7 @@
 -- to db/verify/outputs/<tag>.txt. The full file is never bulk-loaded.
 
 -- @TEST: view_eligible_surveys
+USE sharevey_db;
 SELECT survey_id, title, target_quota, current_responses, remaining_slots,
        required_gender, required_year_level, required_region
 FROM v_eligible_active_surveys
@@ -10,12 +11,14 @@ ORDER BY survey_id;
 -- @ENDTEST
 
 -- @TEST: sp_promote_survey
+USE sharevey_db;
 CALL sp_promote_survey(1, 2, 25);
 SELECT user_id, credit_balance FROM users WHERE user_id = 1;
 SELECT survey_id, is_promoted, promotion_boost FROM surveys WHERE survey_id = 2;
 -- @ENDTEST
 
 -- @TEST: trg_before_participation_insert
+USE sharevey_db;
 -- Case 1: self-participation (researcher 1 on own survey 2).
 INSERT INTO survey_participations
  (survey_id, respondent_id, verification_token, status, ip_address)
@@ -27,10 +30,11 @@ VALUES (11, 2, 'c0000000-0000-4000-8000-000000000002', 'initiated', '122.54.90.2
 -- Case 3: survey 5 is already at full quota.
 INSERT INTO survey_participations
  (survey_id, respondent_id, verification_token, status, ip_address)
-VALUES (5, 3, 'c0000000-0000-4000-8000-000000000003', 'initiated', '122.54.90.3');
+VALUES (5, 4, 'c0000000-0000-4000-8000-000000000003', 'initiated', '122.54.90.3');
 -- @ENDTEST
 
 -- @TEST: trg_after_fraud_flag_insert
+USE sharevey_db;
 INSERT INTO fraud_flags
  (participation_id, rule_triggered, severity, details, review_status)
 VALUES (2, 'shared_ip', 'low', 'Verification run: shared IP cluster.', 'pending');
@@ -39,6 +43,7 @@ FROM audit_logs WHERE action_type = 'SECURITY_ALERT' ORDER BY audit_id DESC LIMI
 -- @ENDTEST
 
 -- @TEST: trg_after_credit_ledger_insert
+USE sharevey_db;
 INSERT INTO credit_ledger
  (user_id, survey_id, participation_id, transaction_type, amount, balance_after)
 VALUES (2, 1, 2, 'admin_adjustment', 5, 85);

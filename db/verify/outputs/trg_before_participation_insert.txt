@@ -1,0 +1,4 @@
+[stderr]
+ERROR 1644 (45000) at line 3: Participation rejected: researcher cannot participate in own survey.
+ERROR 1644 (45000) at line 7: Participation rejected: survey is not active or has expired.
+ERROR 1644 (45000) at line 11: Participation rejected: survey target quota has been reached.
