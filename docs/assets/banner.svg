@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="ShareVey DBA Architectural Plan Banner">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#1F4E79"/>
+      <stop offset="100%" stop-color="#2B5B84"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="300" rx="16" fill="url(#bgGrad)"/>
+  <rect width="1200" height="300" rx="16" fill="url(#grid)"/>
+
+  <!-- Decorative relational nodes on right -->
+  <g opacity="0.22" stroke="#93C5FD" stroke-width="2" fill="none">
+    <line x1="940" y1="68" x2="1080" y2="112"/>
+    <line x1="940" y1="68" x2="990" y2="195"/>
+    <line x1="1080" y1="112" x2="1125" y2="215"/>
+    <line x1="990" y1="195" x2="1125" y2="215"/>
+    <circle cx="940" cy="68" r="9" fill="#38BDF8"/>
+    <circle cx="1080" cy="112" r="7" fill="#93C5FD"/>
+    <circle cx="990" cy="195" r="8" fill="#60A5FA"/>
+    <circle cx="1125" cy="215" r="10" fill="#38BDF8"/>
+  </g>
+
+  <!-- Database cylinder emblem -->
+  <g transform="translate(64, 78)">
+    <rect x="0" y="0" width="126" height="144" rx="20" fill="#FFFFFF" fill-opacity="0.08" stroke="#60A5FA" stroke-opacity="0.45" stroke-width="1.5"/>
+    <g transform="translate(27, 26)" stroke="#E0F2FE" stroke-width="2.6" fill="none">
+      <ellipse cx="36" cy="14" rx="32" ry="11" fill="#38BDF8" fill-opacity="0.25"/>
+      <path d="M 4 14 L 4 74 C 4 80.5 18.3 85 36 85 C 53.7 85 68 80.5 68 74 L 68 14"/>
+      <path d="M 4 34 C 4 40.5 18.3 45 36 45 C 53.7 45 68 40.5 68 34"/>
+      <path d="M 4 54 C 4 60.5 18.3 65 36 65 C 53.7 65 68 60.5 68 54"/>
+    </g>
+  </g>
+
+  <!-- Title and subtitle -->
+  <text x="224" y="102" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="2.2" fill="#7DD3FC">COMP 018: DATABASE ADMINISTRATION | PUP CCIS BSIT 3-1</text>
+  <text x="224" y="152" font-family="Segoe UI, Arial, sans-serif" font-size="44" font-weight="800" fill="#FFFFFF">ShareVey DBA</text>
+  <text x="224" y="188" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="400" fill="#E2E8F0">A Survey Swap Application for Student Researchers</text>
+
+  <!-- Accent bar -->
+  <rect x="224" y="206" width="140" height="4" rx="2" fill="url(#accentGrad)"/>
+
+  <!-- Metadata pills -->
+  <g transform="translate(224, 228)" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#E0F2FE">
+    <rect x="0" y="0" width="148" height="30" rx="15" fill="#0F172A" fill-opacity="0.55" stroke="#38BDF8" stroke-opacity="0.55"/>
+    <text x="74" y="20" text-anchor="middle">MySQL 8.0+ InnoDB</text>
+
+    <rect x="160" y="0" width="148" height="30" rx="15" fill="#0F172A" fill-opacity="0.55" stroke="#38BDF8" stroke-opacity="0.55"/>
+    <text x="234" y="20" text-anchor="middle">3NF 9-Table Schema</text>
+
+    <rect x="320" y="0" width="152" height="30" rx="15" fill="#0F172A" fill-opacity="0.55" stroke="#38BDF8" stroke-opacity="0.55"/>
+    <text x="396" y="20" text-anchor="middle">utf8mb4_unicode_ci</text>
+
+    <rect x="484" y="0" width="186" height="30" rx="15" fill="#0F172A" fill-opacity="0.55" stroke="#38BDF8" stroke-opacity="0.55"/>
+    <text x="577" y="20" text-anchor="middle">Verified Round-Trip Dump</text>
+  </g>
+</svg>
