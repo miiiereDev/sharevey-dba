@@ -1,0 +1,119 @@
+erDiagram
+    universities {
+        INT university_id PK "AUTO_INCREMENT"
+        VARCHAR_150 university_name UK "NOT NULL"
+        VARCHAR_100 email_domain UK "NOT NULL"
+        VARCHAR_100 region "NOT NULL"
+        VARCHAR_100 city "NOT NULL"
+        TINYINT_1 is_active "NOT NULL DEFAULT 1"
+        TIMESTAMP created_at "NOT NULL DEFAULT CURRENT_TIMESTAMP"
+    }
+
+    users {
+        INT user_id PK "AUTO_INCREMENT"
+        INT university_id FK "NOT NULL"
+        VARCHAR_120 email UK "NOT NULL"
+        VARCHAR_255 password_hash "NOT NULL"
+        VARCHAR_120 full_name "NOT NULL"
+        ENUM role "student, admin"
+        TINYINT_1 is_email_verified "NOT NULL DEFAULT 0"
+        INT credit_balance "CHECK >= 0"
+        ENUM account_status "active, flagged, suspended"
+        TIMESTAMP created_at "NOT NULL DEFAULT CURRENT_TIMESTAMP"
+    }
+
+    user_profiles {
+        INT profile_id PK "AUTO_INCREMENT"
+        INT user_id UK,FK "ON DELETE CASCADE"
+        TINYINT_UNSIGNED age "CHECK 15..99"
+        ENUM gender "male, female, non_binary, prefer_not_to_say"
+        ENUM year_level "1st_year..graduate"
+        VARCHAR_120 degree_program "NOT NULL"
+        VARCHAR_100 region "NOT NULL"
+        VARCHAR_100 city "NOT NULL"
+        TIMESTAMP updated_at "ON UPDATE CURRENT_TIMESTAMP"
+    }
+
+    surveys {
+        INT survey_id PK "AUTO_INCREMENT"
+        INT researcher_id FK "NOT NULL"
+        VARCHAR_200 title "NOT NULL"
+        TEXT description "NOT NULL"
+        VARCHAR_500 external_form_url "Google Forms URL"
+        INT target_quota "CHECK > 0"
+        INT current_responses "CHECK >= 0"
+        INT est_duration_sec "CHECK >= 30"
+        INT credit_reward "CHECK > 0"
+        TINYINT_1 is_promoted "NOT NULL DEFAULT 0"
+        INT promotion_boost "CHECK >= 0"
+        ENUM status "draft, active, paused, completed, closed"
+        TIMESTAMP created_at "NOT NULL DEFAULT CURRENT_TIMESTAMP"
+        DATETIME expires_at "NOT NULL"
+    }
+
+    survey_criteria {
+        INT criteria_id PK "AUTO_INCREMENT"
+        INT survey_id UK,FK "ON DELETE CASCADE"
+        TINYINT_UNSIGNED min_age "NULL allows any"
+        TINYINT_UNSIGNED max_age "NULL allows any"
+        ENUM required_gender "male, female, non_binary, any"
+        ENUM required_year_level "1st_year..graduate, any"
+        VARCHAR_100 required_region "NULL allows any"
+        INT required_university_id FK "NULL allows any"
+    }
+
+    survey_participations {
+        INT participation_id PK "AUTO_INCREMENT"
+        INT survey_id FK "UK(survey_id, respondent_id)"
+        INT respondent_id FK "UK(survey_id, respondent_id)"
+        CHAR_36 verification_token UK "Apps Script UUID"
+        ENUM status "initiated, verified, flagged, rejected"
+        DATETIME started_at "NOT NULL DEFAULT CURRENT_TIMESTAMP"
+        DATETIME completed_at "NULL"
+        INT completion_seconds "CHECK >= 0"
+        VARCHAR_45 ip_address "NOT NULL"
+    }
+
+    credit_ledger {
+        INT ledger_id PK "AUTO_INCREMENT"
+        INT user_id FK "NOT NULL"
+        INT survey_id FK "NULL"
+        INT participation_id FK "NULL"
+        ENUM transaction_type "signup_bonus, earn_completion, spend_promotion, admin_adjustment"
+        INT amount "CHECK <> 0"
+        INT balance_after "CHECK >= 0"
+        TIMESTAMP created_at "NOT NULL DEFAULT CURRENT_TIMESTAMP"
+    }
+
+    fraud_flags {
+        INT flag_id PK "AUTO_INCREMENT"
+        INT participation_id FK "ON DELETE CASCADE"
+        ENUM rule_triggered "speed_run, shared_ip, invalid_token, duplicate_attempt, profile_mismatch"
+        ENUM severity "low, medium, high"
+        VARCHAR_255 details "NOT NULL"
+        ENUM review_status "pending, confirmed_fraud, cleared"
+        TIMESTAMP flagged_at "NOT NULL DEFAULT CURRENT_TIMESTAMP"
+    }
+
+    audit_logs {
+        BIGINT audit_id PK "AUTO_INCREMENT"
+        VARCHAR_64 table_name "NOT NULL"
+        INT record_id "NOT NULL"
+        ENUM action_type "INSERT, UPDATE, DELETE, SECURITY_ALERT"
+        INT actor_user_id FK "NULL"
+        VARCHAR_255 summary "NOT NULL"
+        TIMESTAMP logged_at "NOT NULL DEFAULT CURRENT_TIMESTAMP"
+    }
+
+    universities ||--o{ users : "affiliates"
+    universities ||--o{ survey_criteria : "targets"
+    users ||--|| user_profiles : "owns"
+    users ||--o{ surveys : "publishes"
+    surveys ||--|| survey_criteria : "enforces"
+    users ||--o{ survey_participations : "submits"
+    surveys ||--o{ survey_participations : "collects"
+    users ||--o{ credit_ledger : "records"
+    surveys ||--o{ credit_ledger : "references"
+    survey_participations ||--o{ credit_ledger : "settles"
+    survey_participations ||--o{ fraud_flags : "triggers"
+    users ||--o{ audit_logs : "performs"

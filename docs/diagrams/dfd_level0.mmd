@@ -1,0 +1,24 @@
+flowchart LR
+    E1["Student Researcher"]
+    E2["Student Respondent"]
+    E3["Google Forms / Apps Script"]
+    E4["University Email / Brevo"]
+    E5["System Administrator"]
+
+    P0(["0.0 ShareVey Survey Swap & Database System"])
+
+    E1 -->|"University registration, survey metadata, criteria, promotion spend"| P0
+    P0 -->|"Email verification link, quota status, dashboard analytics, credit balance"| E1
+
+    E2 -->|"University registration, demographic profile, participation request"| P0
+    P0 -->|"Matched survey feed, Google Forms URL with UUID token, earned credits"| E2
+
+    E2 -->|"Questionnaire answers submitted externally (zero answers sent to ShareVey)"| E3
+    E3 -->|"Completion webhook: verification token and elapsed seconds (no answers)"| P0
+    P0 -->|"Token validation response and status confirmation"| E3
+
+    P0 -->|"Outbound institutional OTP and verification emails"| E4
+    E4 -->|"Email delivery status and domain verification callback"| P0
+
+    E5 -->|"Fraud flag verdicts, account moderation, CSV bulk import, SQL backup/restore"| P0
+    P0 -->|"Pending fraud alerts, audit logs, anonymized metrics CSV, dump artifacts"| E5
