@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -15,8 +16,9 @@ NAMES = ("erd", "dfd_level0", "dfd_level1")
 
 
 def mermaid_cli(source: Path, target: Path) -> bool:
+    npx = shutil.which("npx") or "npx"
     proc = subprocess.run(
-        ["npx", "-y", "@mermaid-js/mermaid-cli@11", "-i", str(source),
+        [npx, "-y", "@mermaid-js/mermaid-cli@11", "-i", str(source),
          "-o", str(target), "-b", "white", "-s", "3"],
         cwd=ROOT, text=True, encoding="utf-8", errors="replace", capture_output=True,
     )
