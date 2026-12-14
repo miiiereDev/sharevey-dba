@@ -1,0 +1,16 @@
+## Summary of Architectural Outcomes
+
+The `sharevey_db` MySQL 8.0+ (`InnoDB`, `utf8mb4_unicode_ci`) architecture fulfills the functional, data-integrity, and privacy requirements of ShareVey as formulated in `reference/shareveyyyy.docx`, addressing all four core research problems and specific objectives:
+
+1. Structured Reciprocal Participation (Research Problem 1 & Objective 1): Normalizing the domain into nine 3NF tables eliminates repeating-group, partial-key, and transitive anomalies across `universities`, `users`, `user_profiles`, `surveys`, `survey_criteria`, `survey_participations`, `credit_ledger`, `fraud_flags`, and `audit_logs`. Secondary indexes and `v_eligible_active_surveys` support fast feed browsing while hiding researcher PII.
+2. Constraint-Based Demographic and Geographic Matchmaking (Research Problem 2 & Objective 2): Separating `user_profiles` (`1:1` with `users`) and `survey_criteria` (`1:1` with `surveys`) enables deterministic SQL matchmaking (`inner_join_matchmaking`) with wildcard (`NULL` and `'any'`) support, excluding self-surveys and prior attempts (`NOT IN`) while ranking active listings by promotion boost and remaining quota urgency.
+3. Non-Monetary Credit Economy and Concurrency Integrity (Research Problem 3 & Objective 4): An append-only `credit_ledger`, atomic transactions (`txn_verify_completion`), `sp_promote_survey` with `DECLARE EXIT HANDLER FOR SQLEXCEPTION`, and `SELECT ... FOR UPDATE` row locking protect credit balances and final survey quota slots against race conditions and unauthorized manipulation without monetary fees.
+4. Multi-Layered Verification, Fraud Auditing, and Privacy Preservation (Research Problem 4 & Objectives 3 and 5): Combining institutional email domain normalization (`universities`), unique UUID v4 `verification_token` tracking, `trg_before_participation_insert` (`SIGNAL SQLSTATE '45000'`), multi-indicator `fraud_flags`, and automatic `audit_logs` triggers safeguards participation reliability while upholding the zero-questionnaire-answer boundary. Verified `mysqldump` exports (stripped of `DEFINER` clauses), `LOAD DATA INFILE` university imports, anonymized CSV exports, and successful round-trip restores into `sharevey_restore_test` validate operational readiness.
+
+### Scope Limitations
+
+Consistent with the project proposal, several practical boundaries remain outside the database tier and remain:
+
+1. Dependence on Self-Reported Profiles and Institutional Email Ownership: University email domain verification confirms domain ownership at registration rather than live semester enrollment status, and matchmaking accuracy depends on students maintaining accurate `user_profiles` records.
+2. External Webhook Availability and Heuristic Fraud Limits: Completion verification depends on Google Apps Script webhook delivery for external Google Forms, and rule-based flags (`speed_run`, `shared_ip`, `profile_mismatch`) serve as administrative review indicators not proof of fraud, particularly on shared campus Wi-Fi networks.
+3. Exclusion of Questionnaire Content and Statistical Analysis: By design, `sharevey_db` stores neither questionnaire items nor respondent answers, leaving survey data analysis to the researcher's external form platform.
